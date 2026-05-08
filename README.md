@@ -63,8 +63,8 @@ WHITE player, enter your move (e.g., '3-5' or '7-14-21'): 22-17
 ### Board Setup
 - **8x8 board** with pieces only on dark squares
 - **Squares numbered 1-32** (standard checkers notation)
-- **Red pieces** start on squares 1-12 (top portion)
-- **White pieces** start on squares 21-32 (bottom portion)
+- **White pieces** start on squares 1-12 (bottom portion)
+- **Red pieces** start on squares 21-32 (top portion)
 - **Empty squares** 13-20 (middle section initially)
 
 ### Board Layout
@@ -85,8 +85,8 @@ WHITE player, enter your move (e.g., '3-5' or '7-14-21'): 22-17
 ### Piece Movement
 
 #### Regular Pieces (Pawns)
-- **Red pieces**: Move forward (toward row 8) only, one square diagonally
-- **White pieces**: Move forward (toward row 1) only, one square diagonally
+- **Red pieces**: Move forward (toward row 0) only, one square diagonally
+- **White pieces**: Move forward (toward row 7) only, one square diagonally
 - **Cannot move backward** unless promoted to king
 - **Movement notation**: "3-5" means move from square 3 to square 5
 
@@ -113,8 +113,8 @@ WHITE player, enter your move (e.g., '3-5' or '7-14-21'): 22-17
 
 ### Kinging
 - When a regular piece reaches the **last row**:
-  - **Red pieces** reaching row 8 (squares 29-32) are promoted to kings
-  - **White pieces** reaching row 1 (squares 1-4) are promoted to kings
+  - **Red pieces** reaching row 0 (squares 1-4) are promoted to kings
+  - **White pieces** reaching row 7 (squares 29-32) are promoted to kings
 - Kings gain the ability to move backward as well as forward
 - **Kings cannot be demoted** back to regular pieces
 
@@ -245,8 +245,8 @@ Additional documentation is available in the `docs/` directory:
 
 ### Initial Board State
 ```
-Red starts with pieces on squares 1-12 (top).
-White starts with pieces on squares 21-32 (bottom).
+White starts with pieces on squares 1-12 (bottom).
+Red starts with pieces on squares 21-32 (top).
 Empty squares 13-20 (middle).
 Red moves first.
 ```
