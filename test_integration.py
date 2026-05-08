@@ -140,52 +140,62 @@ class TestKinging:
         """Test RED piece getting kinged during play."""
         board = Board()
         board.clear_board()
-        board.set_piece(25, RED)  # Row 7
+        board.set_piece(5, RED)  # Row 2
         
         engine = GameEngine(board)
+        engine.current_player = engine.PLAYER_RED
         
-        # Move to row 8 (should trigger kinging)
-        move = Move(from_square=25, to_square=29, captured_squares=[], 
-                   is_capture=False, is_king_move=False)
-        engine.apply_move(move)
-        
-        # Should be kinged
-        assert board.get_piece(29) == RED_KING
-    
-    def test_white_kinging_in_game(self):
-        """Test WHITE piece getting kinged during play."""
-        board = Board()
-        board.clear_board()
-        board.set_piece(5, WHITE)  # Row 2
-        
-        engine = GameEngine(board)
-        engine.current_player = engine.PLAYER_WHITE
-        
-        # Move to row 1 (should trigger kinging)
+        # RED moves down from row 2 to row 1 (should trigger kinging)
         move = Move(from_square=5, to_square=1, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         engine.apply_move(move)
         
         # Should be kinged
-        assert board.get_piece(1) == WHITE_KING
+        assert board.get_piece(1) == RED_KING
+    
+    def test_white_kinging_in_game(self):
+        """Test WHITE piece getting kinged during play."""
+        board = Board()
+        board.clear_board()
+        board.set_piece(25, WHITE)  # Row 7
+        
+        engine = GameEngine(board)
+        engine.current_player = engine.PLAYER_WHITE
+        
+        # WHITE moves up from row 7 to row 8 (should trigger kinging)
+        move = Move(from_square=25, to_square=29, captured_squares=[], 
+                   is_capture=False, is_king_move=False)
+        engine.apply_move(move)
+        
+        # Should be kinged
+        assert board.get_piece(29) == WHITE_KING
     
     def test_kinging_with_capture(self):
         """Test that kinging occurs after a capture move."""
         board = Board()
         board.clear_board()
-        board.set_piece(21, RED)  # Row 6
-        board.set_piece(25, WHITE)  # Row 7
+        board.set_piece(9, RED)  # Row 3
+        board.set_piece(13, WHITE)  # Row 4
         
         engine = GameEngine(board)
+        engine.current_player = engine.PLAYER_RED
         
-        # Capture and promote to row 8
-        move = Move(from_square=21, to_square=29, captured_squares=[25], 
+        # RED captures WHITE and moves down toward row 1 (kinging row)
+        # 9->13 would capture at row 4, but we need a capture that ends at row 1
+        board.set_piece(5, RED)  # Row 2
+        board.set_piece(2, WHITE)  # Between 5 and 1 (captured at row 1.5, but jump lands at row 0)
+        # Actually, let me set this up properly
+        board.clear_board()
+        board.set_piece(9, RED)  # Row 3, col 0
+        board.set_piece(5, WHITE)  # Row 2, col 0 (can be captured)
+        # Jump from 9 to 1 captures at 5
+        move = Move(from_square=9, to_square=1, captured_squares=[5], 
                    is_capture=True, is_king_move=False)
         engine.apply_move(move)
         
-        # Should be kinged after capturing
-        assert board.get_piece(29) == RED_KING
-        assert board.get_piece(25) == EMPTY  # Captured piece removed
+        # Should be kinged after capturing (landing at row 1)
+        assert board.get_piece(1) == RED_KING
+        assert board.get_piece(5) == EMPTY  # Captured piece removed
     
     def test_king_can_move_backward(self):
         """Test that kings can move backward after kinging."""
@@ -321,21 +331,22 @@ class TestComplexGameScenarios:
         board = Board()
         board.clear_board()
         
-        # RED piece near promotion
-        board.set_piece(21, RED)
+        # RED piece that can capture
+        board.set_piece(9, RED)  # Row 3
         # WHITE piece in the way
-        board.set_piece(25, WHITE)
+        board.set_piece(5, WHITE)  # Row 2
         
         engine = GameEngine(board)
+        engine.current_player = engine.PLAYER_RED
         
-        # RED captures and moves to kinging row
-        move = Move(from_square=21, to_square=29, captured_squares=[25], 
+        # RED captures and moves to kinging row (row 1)
+        move = Move(from_square=9, to_square=1, captured_squares=[5], 
                    is_capture=True, is_king_move=False)
         engine.apply_move(move)
         
         # Should be kinged and capture made
-        assert board.get_piece(29) == RED_KING
-        assert board.get_piece(25) == EMPTY
+        assert board.get_piece(1) == RED_KING
+        assert board.get_piece(5) == EMPTY
     
     def test_scenario_king_makes_backward_capture(self):
         """Test a king making a backward capture."""
@@ -395,18 +406,19 @@ class TestEdgeCaseScenarios:
         """Test movement of pieces in corner squares."""
         board = Board()
         board.clear_board()
-        board.set_piece(1, RED)  # Corner
+        board.set_piece(32, RED)  # Corner
         
         engine = GameEngine(board)
+        engine.current_player = engine.PLAYER_RED
         validator = MoveValidator(board)
         
-        # Corner piece should still move
-        move = Move(from_square=1, to_square=5, captured_squares=[], 
+        # Corner piece should still move - RED at 32 (row 8) can move down
+        move = Move(from_square=32, to_square=25, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         assert validator.is_valid_move(move, RED)
         
         engine.apply_move(move)
-        assert board.get_piece(5) == RED
+        assert board.get_piece(25) == RED
     
     def test_edge_piece_capture(self):
         """Test capturing with pieces on the edge."""

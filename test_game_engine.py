@@ -152,62 +152,59 @@ class TestMoveApplication:
 class TestKinging:
     """Test piece promotion to kings."""
     
-    def test_red_piece_kinged_at_row_8(self):
-        """Test that RED pieces are kinged at row 8 (squares 29-32)."""
+    def test_red_piece_kinged_at_row_1(self):
+        """Test that RED pieces are kinged at row 1 (squares 1-4)."""
         board = Board()
         board.clear_board()
-        board.set_piece(25, RED)  # Row 6
+        board.set_piece(5, RED)  # Row 2
         
         engine = GameEngine(board)
         engine.current_player = engine.PLAYER_RED
         
-        # Move to row 7 (next to kinged row 8)
-        move = Move(from_square=25, to_square=30, captured_squares=[], 
+        # RED moves down from row 2 to row 1
+        move = Move(from_square=5, to_square=1, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         engine.apply_move(move)
         
-        # Should be kinged at row 8
-        assert board.get_piece(30) == RED_KING
+        # Should be kinged at row 1
+        assert board.get_piece(1) == RED_KING
     
-    def test_white_piece_kinged_at_row_1(self):
-        """Test that WHITE pieces are kinged at row 1 (squares 1-4)."""
+    def test_white_piece_kinged_at_row_8(self):
+        """Test that WHITE pieces are kinged at row 8 (squares 29-32)."""
         board = Board()
         board.clear_board()
-        board.set_piece(5, WHITE)  # Row 1
+        board.set_piece(25, WHITE)  # Row 7
         
         engine = GameEngine(board)
         engine.current_player = engine.PLAYER_WHITE
         
-        # Move to row 0 - wait, row 1 is bottom, white needs to move up to row 7/8 (top)
-        # Actually, WHITE is at squares 1-12 (bottom, rows 0-2), RED is at 21-32 (top, rows 5-7)
-        # So WHITE needs to reach row 7 (squares 29-32) to be kinged
-        # Let me reconsider: WHITE starts at bottom needs to move up to get kinged
-        board.set_piece(26, WHITE)  # Row 6
-        move = Move(from_square=26, to_square=30, captured_squares=[], 
+        # WHITE moves up from row 7 to row 8
+        move = Move(from_square=25, to_square=29, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         engine.apply_move(move)
         
-        # Should be kinged
-        assert board.get_piece(30) == WHITE_KING
+        # Should be kinged at row 8
+        assert board.get_piece(29) == WHITE_KING
     
-    def test_red_piece_not_kinged_before_row_8(self):
-        """Test that RED pieces are not kinged before row 8."""
+    def test_red_piece_not_kinged_before_row_1(self):
+        """Test that RED pieces are not kinged before row 1."""
         board = Board()
         board.clear_board()
         board.set_piece(21, RED)  # Row 6
         
         engine = GameEngine(board)
+        engine.current_player = engine.PLAYER_RED
         
-        # Move within row 6
-        move = Move(from_square=21, to_square=25, captured_squares=[], 
+        # RED moves down but not to row 1 yet
+        move = Move(from_square=21, to_square=13, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         engine.apply_move(move)
         
-        # Should still be regular piece
-        assert board.get_piece(25) == RED
+        # Should still be regular piece (row 4, not row 1)
+        assert board.get_piece(13) == RED
     
-    def test_white_piece_not_kinged_before_row_1(self):
-        """Test that WHITE pieces are not kinged before row 1."""
+    def test_white_piece_not_kinged_before_row_8(self):
+        """Test that WHITE pieces are not kinged before row 8."""
         board = Board()
         board.clear_board()
         board.set_piece(9, WHITE)  # Row 3
@@ -215,13 +212,13 @@ class TestKinging:
         engine = GameEngine(board)
         engine.current_player = engine.PLAYER_WHITE
         
-        # Move within row 3
-        move = Move(from_square=9, to_square=5, captured_squares=[], 
+        # WHITE moves up but not to row 8 yet
+        move = Move(from_square=9, to_square=17, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         engine.apply_move(move)
         
-        # Should still be regular piece
-        assert board.get_piece(5) == WHITE
+        # Should still be regular piece (row 5, not row 8)
+        assert board.get_piece(17) == WHITE
     
     def test_make_king_converts_piece(self):
         """Test that make_king() converts piece to king."""
@@ -260,12 +257,12 @@ class TestKinging:
         board = Board()
         engine = GameEngine(board)
         
-        # Row 8 squares: 29, 30, 31, 32
-        for square in [29, 30, 31, 32]:
+        # Row 1 squares: 1, 2, 3, 4
+        for square in [1, 2, 3, 4]:
             assert engine._should_be_kinged(square, engine.PLAYER_RED)
         
-        # Row 7 squares: 25, 26, 27, 28
-        for square in [25, 26, 27, 28]:
+        # Row 2 squares: 5, 6, 7, 8
+        for square in [5, 6, 7, 8]:
             assert not engine._should_be_kinged(square, engine.PLAYER_RED)
     
     def test_white_kinging_row_detection(self):
@@ -273,12 +270,12 @@ class TestKinging:
         board = Board()
         engine = GameEngine(board)
         
-        # Row 1 squares: 1, 2, 3, 4
-        for square in [1, 2, 3, 4]:
+        # Row 8 squares: 29, 30, 31, 32
+        for square in [29, 30, 31, 32]:
             assert engine._should_be_kinged(square, engine.PLAYER_WHITE)
         
-        # Row 2 squares: 5, 6, 7, 8
-        for square in [5, 6, 7, 8]:
+        # Row 7 squares: 25, 26, 27, 28
+        for square in [25, 26, 27, 28]:
             assert not engine._should_be_kinged(square, engine.PLAYER_WHITE)
     
     def test_row_from_square_calculation(self):
@@ -288,7 +285,7 @@ class TestKinging:
         
         test_cases = [
             (1, 1), (4, 1), (5, 2), (8, 2),
-            (29, 8), (32, 8)
+            (29, 8), (32, 8), (13, 4), (21, 6)
         ]
         
         for square, expected_row in test_cases:
@@ -303,8 +300,8 @@ class TestPieceCounting:
         board = Board()
         engine = GameEngine(board)
         
-        assert engine.get_piece_count(engine.PLAYER_RED) == 12
-        assert engine.get_piece_count(engine.PLAYER_WHITE) == 12
+        assert engine.get_piece_count(engine.PLAYER_WHITE) == 12  # Squares 1-12
+        assert engine.get_piece_count(engine.PLAYER_RED) == 12  # Squares 21-32
     
     def test_get_piece_count_after_capture(self):
         """Test piece count after pieces are captured."""

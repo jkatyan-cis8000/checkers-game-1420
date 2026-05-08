@@ -43,10 +43,11 @@ class GameEngine:
     }
     
     # Rows where pieces are kinged (1-8 from top to bottom)
-    # Red pieces get kinged when reaching row 8 (squares 29-32)
-    # White pieces get kinged when reaching row 1 (squares 1-4)
-    RED_KINGING_ROW = 8
-    WHITE_KINGING_ROW = 1
+    # With WHITE at bottom (rows 0-2) and RED at top (rows 5-7):
+    # RED pieces get kinged when reaching row 1 (bottom, moving down)
+    # WHITE pieces get kinged when reaching row 8 (top, moving up)
+    RED_KINGING_ROW = 1
+    WHITE_KINGING_ROW = 8
     
     def __init__(self, board):
         """
