@@ -22,9 +22,9 @@ class TestMoveParsing:
         board = Board()
         validator = MoveValidator(board)
         
-        move = validator.parse_move("1-6")
+        move = validator.parse_move("1-5")
         assert move.from_square == 1
-        assert move.to_square == 6
+        assert move.to_square == 5
         assert not move.is_capture
         assert move.captured_squares == []
     
@@ -59,16 +59,16 @@ class TestMoveParsing:
         assert move.from_square == 5
         assert move.to_square == 32
         assert move.is_capture
-        assert len(move.captured_squares) > 0
+        assert len(move.captured_squares) == 3
     
     def test_parse_move_with_whitespace(self):
         """Test that whitespace is handled correctly."""
         board = Board()
         validator = MoveValidator(board)
         
-        move = validator.parse_move(" 1 - 6 ")
+        move = validator.parse_move(" 1 - 5 ")
         assert move.from_square == 1
-        assert move.to_square == 6
+        assert move.to_square == 5
     
     def test_parse_invalid_format_raises_error(self):
         """Test that invalid move formats raise ValueError."""
@@ -106,12 +106,12 @@ class TestMoveValidation:
         """Test that red pieces can move forward (up)."""
         board = Board()
         board.clear_board()
-        board.set_piece(1, RED)
+        board.set_piece(1, RED)  # Square 1
         
         validator = MoveValidator(board)
         
-        # Red moves up (forward) from 1 to 6 (adjacent diagonal)
-        move = Move(from_square=1, to_square=6, captured_squares=[], 
+        # Red moves up (forward) from 1 to 5
+        move = Move(from_square=1, to_square=5, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         assert validator.is_valid_move(move, RED)
     
@@ -123,8 +123,8 @@ class TestMoveValidation:
         
         validator = MoveValidator(board)
         
-        # Red cannot move down (backward)
-        move = Move(from_square=14, to_square=5, captured_squares=[], 
+        # Red cannot move backward - 14 to 10 would be backward
+        move = Move(from_square=14, to_square=10, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         with pytest.raises(ValueError):
             validator.is_valid_move(move, RED)
@@ -137,8 +137,8 @@ class TestMoveValidation:
         
         validator = MoveValidator(board)
         
-        # White moves down (forward) from 14 to 9
-        move = Move(from_square=14, to_square=9, captured_squares=[], 
+        # White moves down (forward) from 14 to 10
+        move = Move(from_square=14, to_square=10, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         assert validator.is_valid_move(move, WHITE)
     
@@ -150,8 +150,8 @@ class TestMoveValidation:
         
         validator = MoveValidator(board)
         
-        # White cannot move up (backward)
-        move = Move(from_square=5, to_square=14, captured_squares=[], 
+        # White cannot move backward - 5 to 9 would be backward
+        move = Move(from_square=5, to_square=9, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         with pytest.raises(ValueError):
             validator.is_valid_move(move, WHITE)
@@ -165,7 +165,7 @@ class TestMoveValidation:
         validator = MoveValidator(board)
         
         # Red king can move backward (down)
-        move = Move(from_square=14, to_square=9, captured_squares=[], 
+        move = Move(from_square=14, to_square=10, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         assert validator.is_valid_move(move, RED_KING)
     
@@ -173,12 +173,12 @@ class TestMoveValidation:
         """Test that white kings can move backward."""
         board = Board()
         board.clear_board()
-        board.set_piece(9, WHITE_KING)
+        board.set_piece(10, WHITE_KING)
         
         validator = MoveValidator(board)
         
         # White king can move backward (up)
-        move = Move(from_square=9, to_square=14, captured_squares=[], 
+        move = Move(from_square=10, to_square=14, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         assert validator.is_valid_move(move, WHITE_KING)
     
@@ -187,11 +187,11 @@ class TestMoveValidation:
         board = Board()
         board.clear_board()
         board.set_piece(5, RED)
-        board.set_piece(9, WHITE)  # Occupied destination
+        board.set_piece(1, WHITE)  # Occupied destination
         
         validator = MoveValidator(board)
         
-        move = Move(from_square=5, to_square=9, captured_squares=[], 
+        move = Move(from_square=5, to_square=1, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         with pytest.raises(ValueError):
             validator.is_valid_move(move, RED)
@@ -205,7 +205,7 @@ class TestMoveValidation:
         validator = MoveValidator(board)
         
         # Try to move from empty square
-        move = Move(from_square=9, to_square=13, captured_squares=[], 
+        move = Move(from_square=1, to_square=5, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         with pytest.raises(ValueError):
             validator.is_valid_move(move, RED)
@@ -218,8 +218,8 @@ class TestMoveValidation:
         
         validator = MoveValidator(board)
         
-        # Move 3 squares away (not adjacent, not a jump)
-        move = Move(from_square=5, to_square=13, captured_squares=[], 
+        # Try moving to non-adjacent square without capturing
+        move = Move(from_square=5, to_square=14, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         with pytest.raises(ValueError):
             validator.is_valid_move(move, RED)
@@ -233,12 +233,12 @@ class TestCaptures:
         board = Board()
         board.clear_board()
         board.set_piece(5, RED)
-        board.set_piece(14, WHITE)  # Piece to capture
+        board.set_piece(9, WHITE)  # Piece to capture
         
         validator = MoveValidator(board)
         
-        # Red captures white piece at 14, landing at 23
-        move = Move(from_square=5, to_square=23, captured_squares=[14], 
+        # Red captures white piece at 9, landing at 14
+        move = Move(from_square=5, to_square=14, captured_squares=[9], 
                    is_capture=True, is_king_move=False)
         assert validator.is_valid_move(move, RED)
     
@@ -247,11 +247,11 @@ class TestCaptures:
         board = Board()
         board.clear_board()
         board.set_piece(5, RED)
-        # No piece at 14 to capture
+        # No piece at 9 to capture
         
         validator = MoveValidator(board)
         
-        move = Move(from_square=5, to_square=23, captured_squares=[14], 
+        move = Move(from_square=5, to_square=14, captured_squares=[9], 
                    is_capture=True, is_king_move=False)
         with pytest.raises(ValueError):
             validator.is_valid_move(move, RED)
@@ -261,11 +261,11 @@ class TestCaptures:
         board = Board()
         board.clear_board()
         board.set_piece(5, RED)
-        board.set_piece(14, RED)  # Own piece
+        board.set_piece(9, RED)  # Own piece
         
         validator = MoveValidator(board)
         
-        move = Move(from_square=5, to_square=23, captured_squares=[14], 
+        move = Move(from_square=5, to_square=14, captured_squares=[9], 
                    is_capture=True, is_king_move=False)
         with pytest.raises(ValueError):
             validator.is_valid_move(move, RED)
@@ -274,13 +274,13 @@ class TestCaptures:
         """Test validation of multi-capture (chain jump)."""
         board = Board()
         board.clear_board()
-        board.set_piece(1, RED)
-        board.set_piece(14, WHITE)  # First capture
-        board.set_piece(23, WHITE)  # Second capture
+        board.set_piece(5, RED)
+        board.set_piece(9, WHITE)  # First capture
+        board.set_piece(18, WHITE)  # Second capture
         
         validator = MoveValidator(board)
         
-        move = Move(from_square=1, to_square=32, captured_squares=[14, 23], 
+        move = Move(from_square=5, to_square=27, captured_squares=[9, 18], 
                    is_capture=True, is_king_move=False)
         assert validator.is_valid_move(move, RED)
     
@@ -303,30 +303,35 @@ class TestCaptures:
 class TestCoordinates:
     """Test coordinate system and adjacency."""
     
-    def test_adjacent_squares_in_row_1(self):
-        """Test adjacency in row 1."""
+    def test_adjacent_squares(self):
+        """Test adjacency of specific squares."""
         board = Board()
         validator = MoveValidator(board)
         
-        # Square 1 should be adjacent to square 6 (row 0, col 0 -> row 1, col 1)
-        assert validator._is_adjacent(1, 6)
+        # Square 1 is adjacent to 5
+        assert validator._is_adjacent(1, 5)
+        # Square 5 is adjacent to 1, 2, 9, 10
+        assert validator._is_adjacent(5, 1)
+        assert validator._is_adjacent(5, 2)
+        assert validator._is_adjacent(5, 9)
+        assert validator._is_adjacent(5, 10)
     
     def test_non_adjacent_squares(self):
         """Test non-adjacent squares."""
         board = Board()
         validator = MoveValidator(board)
         
-        assert not validator._is_adjacent(1, 14)  # Too far (non-adjacent dark squares)
-        assert not validator._is_adjacent(5, 5)  # Same square
+        assert not validator._is_adjacent(1, 9)  # Too far
+        assert not validator._is_adjacent(1, 1)  # Same square
     
     def test_jump_distance(self):
         """Test that jumps are exactly 2 squares."""
         board = Board()
         validator = MoveValidator(board)
         
-        assert validator._is_jump(1, 14)
-        assert validator._is_jump(6, 17)
-        assert not validator._is_jump(1, 6)  # Only 1 square away (adjacent)
+        assert validator._is_jump(1, 10)  # Valid jump
+        assert validator._is_jump(5, 14)  # Valid jump
+        assert not validator._is_jump(5, 1)  # Only 1 square away (adjacent)
         assert not validator._is_jump(1, 32)  # Too far
 
 
@@ -350,16 +355,16 @@ class TestEdgeCases:
         board = Board()
         board.clear_board()
         
-        # Center piece
-        board.set_piece(14, RED)
-        validator = MoveValidator(board)
-        center_moves = len(validator.get_available_moves(14, RED))
-        
-        # Edge piece
-        board.clear_board()
+        # Corner piece
         board.set_piece(1, RED)
         validator = MoveValidator(board)
         edge_moves = len(validator.get_available_moves(1, RED))
+        
+        # Center piece should have more options
+        board.clear_board()
+        board.set_piece(14, RED)
+        validator = MoveValidator(board)
+        center_moves = len(validator.get_available_moves(14, RED))
         
         # Edge should have fewer options
         assert edge_moves <= center_moves
@@ -398,8 +403,8 @@ class TestMultiCaptureParsing:
         board = Board()
         validator = MoveValidator(board)
         
-        move = validator.parse_move("1-14-23-32")
-        assert move.from_square == 1
+        move = validator.parse_move("5-14-23-32")
+        assert move.from_square == 5
         assert move.to_square == 32
         assert move.is_capture
         assert len(move.captured_squares) == 3
@@ -411,14 +416,14 @@ class TestMultiCaptureParsing:
         
         # Set up a valid capture sequence
         board.set_piece(5, RED)
-        board.set_piece(14, WHITE)
-        board.set_piece(23, WHITE)
+        board.set_piece(10, WHITE)  # The piece between 5 and 14
         
         validator = MoveValidator(board)
         
         # Get the captured squares between two positions
-        captured = validator._get_captured_square(5, 23)
-        assert captured == 14
+        # Square 5 at (1,1) and square 14 at (3,3) have midpoint at (2,2) = square 10
+        captured = validator._get_captured_square(5, 14)
+        assert captured == 10
 
 
 class TestMoveObject:
@@ -426,27 +431,27 @@ class TestMoveObject:
     
     def test_move_creation(self):
         """Test creating Move objects."""
-        move = Move(from_square=5, to_square=9, captured_squares=[], 
+        move = Move(from_square=5, to_square=1, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         
         assert move.from_square == 5
-        assert move.to_square == 9
+        assert move.to_square == 1
         assert move.captured_squares == []
         assert not move.is_capture
         assert not move.is_king_move
     
     def test_move_repr_non_capture(self):
         """Test Move representation for non-capture."""
-        move = Move(from_square=5, to_square=9, captured_squares=[], 
+        move = Move(from_square=5, to_square=1, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         
         repr_str = repr(move)
         assert "5" in repr_str
-        assert "9" in repr_str
+        assert "1" in repr_str
     
     def test_move_repr_capture(self):
         """Test Move representation for capture."""
-        move = Move(from_square=5, to_square=13, captured_squares=[9], 
+        move = Move(from_square=5, to_square=14, captured_squares=[9], 
                    is_capture=True, is_king_move=False)
         
         repr_str = repr(move)

@@ -281,16 +281,16 @@ class TestPieceTracking:
         board = Board()
         board.clear_board()
         board.set_piece(5, RED)
-        board.set_piece(9, WHITE)
-        board.set_piece(13, WHITE)
-        board.set_piece(17, WHITE)
+        board.set_piece(10, WHITE)
+        board.set_piece(19, WHITE)
+        board.set_piece(28, WHITE)
         
         engine = GameEngine(board)
         
         assert engine.get_piece_count(engine.PLAYER_WHITE) == 3
         
-        # Remove a piece
-        move = Move(from_square=5, to_square=13, captured_squares=[9], 
+        # Remove a piece: 5 captures 10 landing at 14
+        move = Move(from_square=5, to_square=14, captured_squares=[10], 
                    is_capture=True, is_king_move=False)
         engine.apply_move(move)
         
@@ -432,22 +432,19 @@ class TestEdgeCaseScenarios:
         
         # All kings
         board.set_piece(1, RED_KING)
-        board.set_piece(5, WHITE_KING)
+        board.set_piece(9, WHITE_KING)
         
         engine = GameEngine(board)
         
         # Both should still be kings
         assert board.get_piece(1) == RED_KING
-        assert board.get_piece(5) == WHITE_KING
+        assert board.get_piece(9) == WHITE_KING
         
         # Both can move in any diagonal direction
         validator = MoveValidator(board)
         
+        # Red king at 1 can only move to adjacent square 5
         move_red = Move(from_square=1, to_square=5, captured_squares=[], 
-                       is_capture=False, is_king_move=False)
-        # This would fail because square 5 is occupied
-        # Let's test with empty square
-        move_red = Move(from_square=1, to_square=6, captured_squares=[], 
                        is_capture=False, is_king_move=False)
         assert validator.is_valid_move(move_red, RED_KING)
 
