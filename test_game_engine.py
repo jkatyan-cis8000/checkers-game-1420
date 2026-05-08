@@ -479,6 +479,7 @@ class TestRemoveCapturedPieces:
     def test_remove_empty_list(self):
         """Test that removing no pieces works."""
         board = Board()
+        board.clear_board()
         board.set_piece(1, RED)
         
         engine = GameEngine(board)
