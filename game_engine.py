@@ -259,31 +259,45 @@ class GameEngine:
         This method requires a MoveValidator instance to determine which moves
         are actually legal based on the current board state and player pieces.
         
+        Collects both regular moves and capture moves for the current player.
+        
         Args:
-            move_validator: A MoveValidator instance with get_all_moves() method
+            move_validator: A MoveValidator instance with get_available_moves() and get_all_captures() methods
         
         Returns:
             List of Move objects representing all legal moves for current player
         """
         legal_moves = []
         
-        # Get the piece type for the current player
         piece_type = self.PLAYER_TO_PIECE[self.current_player]
+        king_type = self.PLAYER_TO_KING[self.current_player]
         
         # Iterate through all squares and find pieces belonging to current player
         for square in range(1, 33):
             piece = self.board.get_piece(square)
             
             # Check if square contains a piece owned by current player
-            if piece in (piece_type, self.PLAYER_TO_KING[self.current_player]):
-                # Get available moves from this piece using the validator
+            if piece in (piece_type, king_type):
+                # Get available non-capture moves from this piece
                 try:
                     moves_from_square = move_validator.get_available_moves(square, piece)
                     legal_moves.extend(moves_from_square)
                 except Exception:
                     # If validator throws an exception, skip this square
-                    # (e.g., if validator not fully initialized)
                     pass
+        
+        # Also include all capture moves available for the current player pieces
+        try:
+            # Get captures for regular pieces
+            captures = move_validator.get_all_captures(piece_type)
+            legal_moves.extend(captures)
+            
+            # Get captures for kings
+            captures_kings = move_validator.get_all_captures(king_type)
+            legal_moves.extend(captures_kings)
+        except Exception:
+            # If validator not ready, continue with regular moves only
+            pass
         
         return legal_moves
     
@@ -298,7 +312,7 @@ class GameEngine:
         Check if a player is forced to make a capture move.
         
         In checkers, if a player has any capture moves available, they must take one.
-        This method checks if such captures exist.
+        This method checks if such captures exist for either regular pieces or kings.
         
         Args:
             move_validator: A MoveValidator instance with get_all_captures() method
@@ -311,11 +325,20 @@ class GameEngine:
             player = self.current_player
         
         piece_type = self.PLAYER_TO_PIECE[player]
+        king_type = self.PLAYER_TO_KING[player]
         
         try:
-            # Check if validator detects available captures
+            # Check if validator detects available captures for regular pieces
             captures = move_validator.get_all_captures(piece_type)
-            return len(captures) > 0
+            if len(captures) > 0:
+                return True
+            
+            # Check if validator detects available captures for kings
+            captures_kings = move_validator.get_all_captures(king_type)
+            if len(captures_kings) > 0:
+                return True
+            
+            return False
         except Exception:
             # If validator not ready, assume no forced captures
             return False
