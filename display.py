@@ -177,8 +177,8 @@ def show_game_status(engine):
         print(f"Game status: {status}")
     
     # Display piece counts
-    red_pieces = engine.get_available_pieces_count(PLAYER_RED)
-    white_pieces = engine.get_available_pieces_count(PLAYER_WHITE)
+    red_pieces = engine.get_piece_count(PLAYER_RED)
+    white_pieces = engine.get_piece_count(PLAYER_WHITE)
     print(f"Red pieces: {red_pieces} | White pieces: {white_pieces}")
     print()
 
