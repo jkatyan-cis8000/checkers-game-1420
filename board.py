@@ -23,19 +23,19 @@ class Board:
     The board uses algebraic notation where squares are numbered 1-32,
     representing only the dark squares of an 8x8 checkerboard:
     
-    Row 8: 29  30  31  32
+    Row 8: 29  30  31  32   (TOP)
     Row 7: 21  22  23  24
     Row 6: 13  14  15  16
     Row 5: 5   6   7   8
     Row 4: (white squares - skipped)
     Row 3: (white squares - skipped)
     Row 2: (white squares - skipped)
-    Row 1: 1   2   3   4
+    Row 1: 1   2   3   4    (BOTTOM)
     
     Initial setup:
-    - Red pieces: squares 1-12 (top portion)
-    - White pieces: squares 21-32 (bottom portion)
-    - Empty squares: 13-20 (middle)
+    - White pieces: squares 1-12 (bottom portion, rows 0-2)
+    - Red pieces: squares 21-32 (top portion, rows 5-7)
+    - Empty squares: 13-20 (middle, allows initial moves)
     
     Pieces are represented as integers:
     - 0: Empty square
@@ -55,21 +55,21 @@ class Board:
         """
         Reset the board to the standard starting position.
         
-        Red pieces on squares 1-12 (top of board).
-        White pieces on squares 21-32 (bottom of board).
-        Squares 13-20 are empty (middle of board).
+        White pieces on squares 1-12 (bottom of board, rows 0-2).
+        Red pieces on squares 21-32 (top of board, rows 5-7).
+        Squares 13-20 are empty (middle of board for initial moves).
         """
         self.squares = [EMPTY] * 32
         
-        # Place red pieces on squares 1-12
+        # Place white pieces on squares 1-12 (bottom)
         for square in range(1, 13):
-            self.squares[square - 1] = RED
-        
-        # Squares 13-20 remain empty (middle section)
-        
-        # Place white pieces on squares 21-32
-        for square in range(21, 33):
             self.squares[square - 1] = WHITE
+        
+        # Squares 13-20 remain empty (middle section for initial moves)
+        
+        # Place red pieces on squares 21-32 (top)
+        for square in range(21, 33):
+            self.squares[square - 1] = RED
     
     def get_piece(self, square):
         """
