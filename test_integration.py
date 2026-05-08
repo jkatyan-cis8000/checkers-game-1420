@@ -500,12 +500,13 @@ class TestMoveValidationInContext:
         """Test direction validation in realistic scenarios."""
         board = Board()
         board.clear_board()
-        board.set_piece(9, RED)  # Regular piece
+        board.set_piece(9, RED)  # Regular piece at row 3
         
         validator = MoveValidator(board)
         
-        # RED regular piece cannot move backward (down)
-        move = Move(from_square=9, to_square=5, captured_squares=[], 
+        # RED regular piece cannot move backward (up, increasing row)
+        # RED at 9 (row 3) moving to 17 (row 5) would be moving up (backward for RED)
+        move = Move(from_square=9, to_square=17, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         
         with pytest.raises(ValueError):
@@ -520,7 +521,8 @@ class TestGameReset:
         board = Board()
         engine = GameEngine(board)
         
-        # Modify board
+        # Modify board - WHITE at 9 moves to 13
+        engine.current_player = engine.PLAYER_WHITE
         engine.apply_move(Move(from_square=9, to_square=13, captured_squares=[], 
                               is_capture=False, is_king_move=False))
         engine.switch_player()
@@ -529,7 +531,7 @@ class TestGameReset:
         engine.reset_game()
         
         # Should be back to initial state
-        assert board.get_piece(9) == RED
+        assert board.get_piece(9) == WHITE
         assert board.get_piece(13) == EMPTY
         assert engine.get_current_player() == engine.PLAYER_RED
     
@@ -539,7 +541,8 @@ class TestGameReset:
         engine = GameEngine(board)
         
         for _ in range(3):
-            # Modify
+            # Modify - WHITE at 9 moves to 13
+            engine.current_player = engine.PLAYER_WHITE
             engine.apply_move(Move(from_square=9, to_square=13, captured_squares=[], 
                                   is_capture=False, is_king_move=False))
             
@@ -547,5 +550,5 @@ class TestGameReset:
             engine.reset_game()
             
             # Check initial state
-            assert board.get_piece(9) == RED
+            assert board.get_piece(9) == WHITE
             assert engine.get_current_player() == engine.PLAYER_RED

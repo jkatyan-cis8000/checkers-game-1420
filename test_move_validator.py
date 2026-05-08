@@ -103,15 +103,15 @@ class TestMoveValidation:
     """Test move validation logic."""
     
     def test_validate_red_forward_move(self):
-        """Test that red pieces can move forward (up)."""
+        """Test that red pieces can move forward (down)."""
         board = Board()
         board.clear_board()
-        board.set_piece(1, RED)  # Square 1
+        board.set_piece(25, RED)  # Row 7
         
         validator = MoveValidator(board)
         
-        # Red moves up (forward) from 1 to 5
-        move = Move(from_square=1, to_square=5, captured_squares=[], 
+        # RED moves down (forward) from 25 to 21
+        move = Move(from_square=25, to_square=21, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         assert validator.is_valid_move(move, RED)
     
