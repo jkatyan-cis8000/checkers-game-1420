@@ -50,37 +50,26 @@ class MoveValidator:
     - Source square has a piece belonging to the current player
     - Destination square is empty
     - Direction is valid (forward for regular pieces, any diagonal for kings)
-    - Captures jump over exactly one opponent piece per jump
+    - Captures jump over exactly one opponent piece
     
-    Board Layout (1-32 numbering, only dark squares):
-        Row 8: 29  30  31  32
-        Row 7: 21  22  23  24
-        Row 6: 13  14  15  16
-        Row 5: 5   6   7   8
-        Row 4: (white squares - skipped)
-        Row 3: (white squares - skipped)
-        Row 2: (white squares - skipped)
-        Row 1: 1   2   3   4
+    Board Layout (1-32 numbering on 8x8 board):
+        Row 7: squares 29-32 (WHITE pieces)
+        Row 6: squares 25-28 (WHITE pieces)
+        Row 5: squares 21-24 (WHITE pieces)
+        Row 4: squares 17-20 (empty)
+        Row 3: squares 13-16 (empty)
+        Row 2: squares 9-12 (RED pieces)
+        Row 1: squares 5-8 (RED pieces)
+        Row 0: squares 1-4 (RED pieces)
+        
+    Coordinate System:
+    - Each square maps to (row, col) on 8x8 board where both are 0-7
+    - Only dark squares are numbered (where (row+col) is even)
+    - Row 0: squares 1-4 at cols 0,2,4,6
+    - Row 1: squares 5-8 at cols 1,3,5,7
+    - Row 2: squares 9-12 at cols 0,2,4,6
+    - etc (alternating pattern)
     """
-    
-    # Map each square to (row, col) where row is 0-7, col is 0-3 within dark squares
-    _SQUARE_COORDS = {
-        # Row 0 (bottom)
-        1: (0, 0), 2: (0, 1), 3: (0, 2), 4: (0, 3),
-        # Row 1
-        5: (1, 0), 6: (1, 1), 7: (1, 2), 8: (1, 3),
-        # Row 2
-        13: (2, 0), 14: (2, 1), 15: (2, 2), 16: (2, 3),
-        # Row 3
-        17: (3, 0), 18: (3, 1), 19: (3, 2), 20: (3, 3),
-        # Row 6
-        21: (6, 0), 22: (6, 1), 23: (6, 2), 24: (6, 3),
-        # Row 7 (top)
-        29: (7, 0), 30: (7, 1), 31: (7, 2), 32: (7, 3),
-    }
-    
-    # Reverse map from (row, col) to square
-    _COORDS_SQUARE = {v: k for k, v in _SQUARE_COORDS.items()}
     
     def __init__(self, board: Board):
         """
@@ -90,16 +79,44 @@ class MoveValidator:
             board: Board instance to validate moves against
         """
         self.board = board
+        # Pre-build reverse coordinate map for efficient lookup
+        self._coords_to_square = self._build_coords_to_square()
     
-    def _get_coords(self, square: int) -> Optional[Tuple[int, int]]:
-        """Get (row, col) coordinates for a square."""
-        return self._SQUARE_COORDS.get(square)
+    @staticmethod
+    def _square_to_coords(square: int) -> Tuple[int, int]:
+        """
+        Convert square number (1-32) to (row, col) on 8x8 board.
+        
+        Args:
+            square: Square number 1-32
+            
+        Returns:
+            (row, col) tuple where both are 0-7
+        """
+        square_idx = square - 1
+        group = square_idx // 4  # Which row (0-7)
+        pos_in_row = square_idx % 4  # Position 0-3 in that row
+        
+        if group % 2 == 0:  # Even row (0, 2, 4, 6)
+            col = pos_in_row * 2  # Cols 0, 2, 4, 6
+        else:  # Odd row (1, 3, 5, 7)
+            col = pos_in_row * 2 + 1  # Cols 1, 3, 5, 7
+        
+        return (group, col)
     
-    def _get_square(self, row: int, col: int) -> Optional[int]:
-        """Get square number from (row, col) coordinates."""
-        if row < 0 or row > 7 or col < 0 or col > 3:
+    def _build_coords_to_square(self) -> dict:
+        """Build a reverse mapping from (row, col) to square number."""
+        coords_map = {}
+        for square in range(1, 33):
+            coords = self._square_to_coords(square)
+            coords_map[coords] = square
+        return coords_map
+    
+    def _coords_to_square_lookup(self, row: int, col: int) -> Optional[int]:
+        """Get square number from (row, col) coordinates (lookup version)."""
+        if row < 0 or row > 7 or col < 0 or col > 7:
             return None
-        return self._COORDS_SQUARE.get((row, col))
+        return self._coords_to_square.get((row, col))
     
     def _get_adjacent_squares(self, square: int) -> List[Tuple[int, int, int]]:
         """
@@ -108,16 +125,13 @@ class MoveValidator:
         Returns:
             List of tuples (neighbor_square, delta_row, delta_col)
         """
-        coords = self._get_coords(square)
-        if coords is None:
-            return []
-        
+        coords = self._square_to_coords(square)
         row, col = coords
         neighbors = []
         
         for dr, dc in [(1, 1), (1, -1), (-1, 1), (-1, -1)]:
             new_row, new_col = row + dr, col + dc
-            neighbor_sq = self._get_square(new_row, new_col)
+            neighbor_sq = self._coords_to_square_lookup(new_row, new_col)
             if neighbor_sq is not None:
                 neighbors.append((neighbor_sq, dr, dc))
         
@@ -191,11 +205,8 @@ class MoveValidator:
     
     def _is_adjacent(self, from_sq: int, to_sq: int) -> bool:
         """Check if two squares are diagonally adjacent."""
-        from_coords = self._get_coords(from_sq)
-        to_coords = self._get_coords(to_sq)
-        
-        if from_coords is None or to_coords is None:
-            return False
+        from_coords = self._square_to_coords(from_sq)
+        to_coords = self._square_to_coords(to_sq)
         
         row_diff = abs(from_coords[0] - to_coords[0])
         col_diff = abs(from_coords[1] - to_coords[1])
@@ -204,11 +215,8 @@ class MoveValidator:
     
     def _is_jump(self, from_sq: int, to_sq: int) -> bool:
         """Check if this is a valid jump (2 squares diagonally)."""
-        from_coords = self._get_coords(from_sq)
-        to_coords = self._get_coords(to_sq)
-        
-        if from_coords is None or to_coords is None:
-            return False
+        from_coords = self._square_to_coords(from_sq)
+        to_coords = self._square_to_coords(to_sq)
         
         row_diff = abs(from_coords[0] - to_coords[0])
         col_diff = abs(from_coords[1] - to_coords[1])
@@ -226,17 +234,14 @@ class MoveValidator:
         Returns:
             Square number of captured piece, or None if not a valid jump
         """
-        from_coords = self._get_coords(from_square)
-        to_coords = self._get_coords(to_square)
-        
-        if from_coords is None or to_coords is None:
-            return None
+        from_coords = self._square_to_coords(from_square)
+        to_coords = self._square_to_coords(to_square)
         
         # Get the midpoint
         mid_row = (from_coords[0] + to_coords[0]) // 2
         mid_col = (from_coords[1] + to_coords[1]) // 2
         
-        return self._get_square(mid_row, mid_col)
+        return self._coords_to_square_lookup(mid_row, mid_col)
     
     def _extract_captured_squares(self, squares: List[int]) -> List[int]:
         """
@@ -320,11 +325,8 @@ class MoveValidator:
         Raises:
             ValueError: If direction is invalid
         """
-        from_coords = self._get_coords(move.from_square)
-        to_coords = self._get_coords(move.to_square)
-        
-        if from_coords is None or to_coords is None:
-            raise ValueError("Invalid square coordinates")
+        from_coords = self._square_to_coords(move.from_square)
+        to_coords = self._square_to_coords(move.to_square)
         
         # Determine direction
         is_moving_up = to_coords[0] > from_coords[0]
@@ -341,11 +343,8 @@ class MoveValidator:
     
     def _is_backward_move(self, move: Move, piece_type: int) -> bool:
         """Check if a move is in the backward direction for the piece type."""
-        from_coords = self._get_coords(move.from_square)
-        to_coords = self._get_coords(move.to_square)
-        
-        if from_coords is None or to_coords is None:
-            return False
+        from_coords = self._square_to_coords(move.from_square)
+        to_coords = self._square_to_coords(move.to_square)
         
         is_moving_up = to_coords[0] > from_coords[0]
         
@@ -494,8 +493,8 @@ class MoveValidator:
                     continue
             
             # Find landing square (2 squares in same direction)
-            from_coords = self._get_coords(square)
-            landing_sq = self._get_square(from_coords[0] + 2*dr, from_coords[1] + 2*dc)
+            from_coords = self._square_to_coords(square)
+            landing_sq = self._coords_to_square_lookup(from_coords[0] + 2*dr, from_coords[1] + 2*dc)
             
             if landing_sq is None:
                 continue
