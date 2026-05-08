@@ -331,11 +331,12 @@ class MoveValidator:
         # Determine direction
         is_moving_up = to_coords[0] > from_coords[0]
         
-        # Red moves up (row increases), White moves down (row decreases)
+        # Red starts at rows 5-7 (top), moves down (row decreases) to reach row 0 for kinging
+        # White starts at rows 0-2 (bottom), moves up (row increases) to reach row 7 for kinging
         if piece_type in (RED, RED_KING):
-            is_forward = is_moving_up
+            is_forward = not is_moving_up  # forward = moving down
         else:  # WHITE or WHITE_KING
-            is_forward = not is_moving_up
+            is_forward = is_moving_up  # forward = moving up
         
         # Regular pieces can only move forward
         if not is_king and not is_forward:
@@ -349,9 +350,9 @@ class MoveValidator:
         is_moving_up = to_coords[0] > from_coords[0]
         
         if piece_type in (RED, RED_KING):
-            return not is_moving_up  # backward = moving down
-        else:  # WHITE or WHITE_KING
             return is_moving_up  # backward = moving up
+        else:  # WHITE or WHITE_KING
+            return not is_moving_up  # backward = moving down
     
     def _validate_captures(self, move: Move, piece_type: int):
         """
@@ -416,9 +417,9 @@ class MoveValidator:
             
             # Check direction validity for non-kings
             if not is_king:
-                # Red moves up (dr > 0), White moves down (dr < 0)
-                if (piece_type in (RED, RED_KING) and dr < 0) or \
-                   (piece_type in (WHITE, WHITE_KING) and dr > 0):
+                # Red moves down (dr < 0), White moves up (dr > 0)
+                if (piece_type in (RED, RED_KING) and dr > 0) or \
+                   (piece_type in (WHITE, WHITE_KING) and dr < 0):
                     continue
             
             move = Move(
@@ -440,9 +441,9 @@ class MoveValidator:
     def _is_backward_move_direction(self, dr: int, piece_type: int) -> bool:
         """Check if direction delta indicates backward movement."""
         if piece_type in (RED, RED_KING):
-            return dr < 0  # red backward = down
+            return dr > 0  # red backward = up (moving away from kinging row)
         else:
-            return dr > 0  # white backward = up
+            return dr < 0  # white backward = down (moving away from kinging row)
     
     def get_all_captures(self, piece_type: int) -> List[Move]:
         """
@@ -488,8 +489,9 @@ class MoveValidator:
             
             # Check direction for non-kings
             if not is_king:
-                if (piece_type in (RED, RED_KING) and dr < 0) or \
-                   (piece_type in (WHITE, WHITE_KING) and dr > 0):
+                # Red moves down (dr < 0), White moves up (dr > 0)
+                if (piece_type in (RED, RED_KING) and dr > 0) or \
+                   (piece_type in (WHITE, WHITE_KING) and dr < 0):
                     continue
             
             # Find landing square (2 squares in same direction)
