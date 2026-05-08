@@ -212,6 +212,20 @@ class GameEngine:
         else:
             raise ValueError(f"Invalid player: {player}")
     
+    def get_available_pieces_count(self, player):
+        """
+        Get the number of available pieces for a player.
+        
+        Alias for get_piece_count() for API compatibility.
+        
+        Args:
+            player: Player constant (PLAYER_RED or PLAYER_WHITE)
+        
+        Returns:
+            Number of pieces the player has
+        """
+        return self.get_piece_count(player)
+    
     def is_game_over(self):
         """
         Check if the game is over (a player has lost).
