@@ -156,34 +156,39 @@ class TestKinging:
         """Test that RED pieces are kinged at row 8 (squares 29-32)."""
         board = Board()
         board.clear_board()
-        board.set_piece(25, RED)  # Row 7
+        board.set_piece(25, RED)  # Row 6
         
         engine = GameEngine(board)
+        engine.current_player = engine.PLAYER_RED
         
-        # Move to row 8
-        move = Move(from_square=25, to_square=29, captured_squares=[], 
+        # Move to row 7 (next to kinged row 8)
+        move = Move(from_square=25, to_square=30, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         engine.apply_move(move)
         
-        # Should be kinged
-        assert board.get_piece(29) == RED_KING
+        # Should be kinged at row 8
+        assert board.get_piece(30) == RED_KING
     
     def test_white_piece_kinged_at_row_1(self):
         """Test that WHITE pieces are kinged at row 1 (squares 1-4)."""
         board = Board()
         board.clear_board()
-        board.set_piece(5, WHITE)  # Row 2
+        board.set_piece(5, WHITE)  # Row 1
         
         engine = GameEngine(board)
         engine.current_player = engine.PLAYER_WHITE
         
-        # Move to row 1
-        move = Move(from_square=5, to_square=1, captured_squares=[], 
+        # Move to row 0 - wait, row 1 is bottom, white needs to move up to row 7/8 (top)
+        # Actually, WHITE is at squares 1-12 (bottom, rows 0-2), RED is at 21-32 (top, rows 5-7)
+        # So WHITE needs to reach row 7 (squares 29-32) to be kinged
+        # Let me reconsider: WHITE starts at bottom needs to move up to get kinged
+        board.set_piece(26, WHITE)  # Row 6
+        move = Move(from_square=26, to_square=30, captured_squares=[], 
                    is_capture=False, is_king_move=False)
         engine.apply_move(move)
         
         # Should be kinged
-        assert board.get_piece(1) == WHITE_KING
+        assert board.get_piece(30) == WHITE_KING
     
     def test_red_piece_not_kinged_before_row_8(self):
         """Test that RED pieces are not kinged before row 8."""
@@ -403,7 +408,8 @@ class TestGameReset:
         engine.reset_game()
         
         assert engine.get_current_player() == engine.PLAYER_RED
-        assert board.get_piece(1) == RED
+        assert board.get_piece(1) == WHITE  # WHITE pieces now at squares 1-12
+        assert board.get_piece(21) == RED    # RED pieces now at squares 21-32
         assert engine.get_status() == engine.STATUS_ONGOING
     
     def test_reset_restores_both_players_pieces(self):

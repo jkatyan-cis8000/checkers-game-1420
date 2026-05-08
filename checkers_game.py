@@ -166,6 +166,9 @@ class CheckersGame:
             
             display.show_move_result(move, is_capture=was_capture, is_king=is_king and not (source_piece in (RED_KING, WHITE_KING)))
             
+            # Switch to the other player
+            self.engine.switch_player()
+            
             return True
         
         except ValueError as e:

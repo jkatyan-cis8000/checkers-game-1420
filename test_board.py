@@ -22,17 +22,17 @@ class TestBoardInitialization:
         """Test that a new board has the correct starting position."""
         board = Board()
         
-        # Red pieces should be on squares 1-12
+        # WHITE pieces should be on squares 1-12 (bottom)
         for square in range(1, 13):
-            assert board.get_piece(square) == RED, f"Square {square} should have RED piece"
+            assert board.get_piece(square) == WHITE, f"Square {square} should have WHITE piece"
         
         # Middle squares 13-20 should be empty
         for square in range(13, 21):
             assert board.get_piece(square) == EMPTY, f"Square {square} should be empty"
         
-        # White pieces should be on squares 21-32
+        # RED pieces should be on squares 21-32 (top)
         for square in range(21, 33):
-            assert board.get_piece(square) == WHITE, f"Square {square} should have WHITE piece"
+            assert board.get_piece(square) == RED, f"Square {square} should have RED piece"
     
     def test_reset_board_restores_standard_position(self):
         """Test that reset_board() restores the starting position."""
@@ -40,17 +40,17 @@ class TestBoardInitialization:
         
         # Modify the board
         board.set_piece(1, EMPTY)
-        board.set_piece(5, RED_KING)
-        board.set_piece(20, WHITE_KING)
+        board.set_piece(5, WHITE_KING)
+        board.set_piece(26, RED_KING)
         
         # Reset
         board.reset_board()
         
         # Verify standard position is restored
-        assert board.get_piece(1) == RED
-        assert board.get_piece(5) == RED
-        assert board.get_piece(20) == EMPTY
-        assert board.get_piece(32) == WHITE
+        assert board.get_piece(1) == WHITE
+        assert board.get_piece(5) == WHITE
+        assert board.get_piece(26) == RED
+        assert board.get_piece(32) == RED
     
     def test_clear_board_empties_all_squares(self):
         """Test that clear_board() removes all pieces."""
@@ -166,8 +166,8 @@ class TestPieceCounting:
         """Test counting pieces in initial position."""
         board = Board()
         
-        assert board.count_pieces(RED) == 12
-        assert board.count_pieces(WHITE) == 12
+        assert board.count_pieces(WHITE) == 12  # Squares 1-12
+        assert board.count_pieces(RED) == 12  # Squares 21-32
         assert board.count_pieces(RED_KING) == 0
         assert board.count_pieces(WHITE_KING) == 0
         assert board.count_pieces(EMPTY) == 8  # Squares 13-20
@@ -176,15 +176,15 @@ class TestPieceCounting:
         """Test counting pieces after board modifications."""
         board = Board()
         
-        board.set_piece(1, RED_KING)
-        assert board.count_pieces(RED) == 11
-        assert board.count_pieces(RED_KING) == 1
+        board.set_piece(1, WHITE_KING)
+        assert board.count_pieces(WHITE) == 11
+        assert board.count_pieces(WHITE_KING) == 1
         
         board.clear_piece(2)
-        assert board.count_pieces(RED) == 10
+        assert board.count_pieces(WHITE) == 10
         
-        board.set_piece(20, WHITE_KING)
-        assert board.count_pieces(WHITE_KING) == 1
+        board.set_piece(26, RED_KING)
+        assert board.count_pieces(RED_KING) == 1
     
     def test_count_pieces_invalid_type_raises_error(self):
         """Test that invalid piece types raise ValueError."""
@@ -201,11 +201,11 @@ class TestPieceCounting:
         assert board.count_player_pieces(RED) == 12
         
         # Add red king
-        board.set_piece(1, RED_KING)
+        board.set_piece(21, RED_KING)
         assert board.count_player_pieces(RED) == 12  # 11 pawns + 1 king
         
         # Convert another to king
-        board.set_piece(2, RED_KING)
+        board.set_piece(22, RED_KING)
         assert board.count_player_pieces(RED) == 12  # 10 pawns + 2 kings
     
     def test_count_player_pieces_white(self):
@@ -216,7 +216,7 @@ class TestPieceCounting:
         assert board.count_player_pieces(WHITE) == 12
         
         # Add white king
-        board.set_piece(21, WHITE_KING)
+        board.set_piece(1, WHITE_KING)
         assert board.count_player_pieces(WHITE) == 12  # 11 pawns + 1 king
     
     def test_count_player_pieces_invalid_player_raises_error(self):
@@ -239,7 +239,7 @@ class TestBoardStateManagement:
         state[0] = 99
         
         # Original board should be unchanged
-        assert board.get_piece(1) == RED
+        assert board.get_piece(1) == WHITE  # WHITE pieces now at 1-12
     
     def test_get_board_state_has_correct_length(self):
         """Test that board state has 32 elements."""
@@ -258,8 +258,8 @@ class TestBoardStateManagement:
         board.set_piece(5, RED_KING)
         
         # Copy should be unchanged
-        assert board_copy.get_piece(1) == RED
-        assert board_copy.get_piece(5) == RED
+        assert board_copy.get_piece(1) == WHITE  # WHITE pieces at 1-12
+        assert board_copy.get_piece(5) == WHITE  # WHITE pieces at 1-12
     
     def test_board_copy_matches_original(self):
         """Test that a copy matches the original state."""
